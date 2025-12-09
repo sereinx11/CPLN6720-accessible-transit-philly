@@ -1,0 +1,46 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Accessible Transit in Philadelphia"
+  sidebar:
+    style: "docked"      
+    search: true         
+    logo: img/profile.jpg  
+    contents:
+      - section: "Overview"
+        contents:
+          - index.qmd
+
+      - section: "Methods"
+        contents:
+          - methods.qmd
+
+      - section: "Analysis & Results"
+        contents:
+          - text: "Coverage Measurement"
+            href: coverage.qmd
+          - text: "Relationship with Socio-economic Variables"
+            href: socioecon.qmd
+          - text: "Clustering Analysis"
+            href: clustering.qmd
+
+      - section: "Conclusion"
+        contents:
+          - conclusion.qmd
+
+    # tools:               
+      # - icon: github
+        # href: 
+
+format:
+  html:
+    theme: cosmo         
+    css: styles.css      
+    toc: true
+    code-fold: true
+    page-layout: article
+    number-sections: false
+
+jupyter: python3

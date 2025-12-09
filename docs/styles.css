@@ -1,0 +1,39 @@
+
+:root {
+  --bs-primary: #358D86;
+  --bs-link-color: #358D86;
+  --bs-link-hover-color: #F06140;
+}
+
+.sidebar-navigation .sidebar-item .nav-link,
+.sidebar-navigation .sidebar-section .sidebar-section-title {
+  color: #358D86;
+}
+
+.sidebar-navigation .sidebar-item .nav-link:hover {
+  color: #F06140;
+}
+
+.sidebar-navigation .sidebar-item .nav-link.active {
+  font-weight: 600;
+  border-left: 3px solid #F06140;
+  padding-left: 0.6rem;
+}
+
+main a {
+  color: #358D86;
+}
+
+main a:hover {
+  color: #F06140;
+}
+
+.btn-primary {
+  background-color: #358D86;
+  border-color: #358D86;
+}
+
+.btn-primary:hover {
+  background-color: #F06140;
+  border-color: #F06140;
+}
