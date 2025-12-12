@@ -2,10 +2,40 @@
 title: "Methods"
 ---
 
-# Methods
-
 ## Data Preparation
 
-## Network & Service Areas
+- SEPTA Stations & Accessible Station Data  
+  - Bus & Metro: [OpenDataPhilly - SEPTA Routes, Stops, and Locations](https://opendataphilly.org/datasets/septa-routes-stops-locations/) & [SEPTA GTFS](https://opendataphilly.org/datasets/septa-gtfs/)
+  - Regional Rail: [SEPTA data & official website information](https://www.septa.org/stations?accessible=true)
 
-## Measurement of Coverage
+- [Census Data (2023 ACS 5-year, via Census API)](https://www.census.gov/data/developers/data-sets/acs-5year.html)  
+  - Household income
+  - Percentage of aging population (65+)
+  - Percentage of population with disabilities
+  - Vehicle ownership
+
+- Pedestrian Network  
+  - [OpenStreetMap pedestrian network processed with OSMnx](https://osmnx.readthedocs.io/en/stable/)
+
+- Census Tract & Neighborhood Boundaries (GeoJSON)  
+  - [2019 TIGER/Line tracts](https://www2.census.gov/geo/tiger/TIGER2019/TRACT/tl_2019_42_tract.zip) and [Philadelphia Neighborhoods](https://raw.githubusercontent.com/opendataphilly/open-geo-data/master/philadelphia-neighborhoods/philadelphia-neighborhoods.geojson)
+
+We first separated the metro data from the Bus & Metro dataset and then merged it with the regional rail data to create the RAIL category, while the remaining services were classified as the BUS category.
+
+All analyses focus on Philadelphia County, Philadelphia. We build a walkable pedestrian network from OpenStreetMap using OSMnx and standardize projections to support network-based accessibility analysis. Socio-economic variables are downloaded at the census tract level from the 2023 5-year American Community Survey (ACS) estimates via the Census API, including disability, median household income, vehicle ownership, and older adult population (65+). 
+
+Transit stops are compiled from SEPTA’s ArcGIS Hub and the public GTFS feed: wheelchair accessibility for bus/trolley/metro is identified using the wheelchair_boarding field, while regional rail accessibility is coded using the SEPTA OpenData and their accessible station website. At this point we assume all bus stations are accessible. Any station on this list is assigned wheelchair_boarding = 1, while stations not on the list are treated as not wheelchair-accessible (wheelchair_boarding = 0). 
+
+To define the spatial analysis units, we download 2019 TIGER/Line census tracts for Pennsylvania and subset to Philadelphia County. We also used spatial join to combine census tracts with the Philadelphia neighborhoods layer from OpenDataPhilly. The cleaned stop data in CSV format are then spatially aligned with combined census tracts and neighborhood boundaries to create consistent bus/rail datasets for subsequent coverage, gap, and further equity analysis.
+
+## Methodology
+
+This project follows a four-part methodology to evaluate the spatial equity of wheelchair-accessible transit in Philadelphia. 
+
+First, we conduct **Accessible Transit Network Mapping** by organizing and classifying SEPTA’s bus and rail stop data to show where accessible service exists across the city. 
+
+Second, we implement **Coverage Measurement** to estimate how far different groups can realistically reach and where accessibility and coverage gaps are concentrated. Using both Euclidean buffers and network-based walking buffers, we model a regular 10-minute walking distance for general transit access (0.5-mile buffer) and a more appropriate 10-minute wheelchair-accessible distance (0.25-mile buffer). Based on these service areas, we score coverage indicators and define the gap between regular and accessible coverage to quantify where transit availability may not translate into usable access for wheelchair users. Then we apply Moran’s I to test whether accessible coverage and gap patterns have spatial autocorrelation.
+
+Third, we use **Spatial and Equity Analysis** to identify which socio-economic categories are most affected. We then examine relationships between accessibility outcomes and neighborhood socio-economic characteristics through correlation analysis and OLS regression models, focusing on variables such as the share of residents with disabilities, the proportion of adults aged 65+, vehicle ownership, and household income. 
+
+Finally, we use **K-means Clustering Analysis** to classify census tracts into distinct area types with similar accessibility and socio-economic profiles, providing a clearer typology of advantages & disadvantages.

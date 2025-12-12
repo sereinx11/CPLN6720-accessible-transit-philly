@@ -1,8 +1,26 @@
 ---
-title: "Overview"
+title: "ACCESS FOR ALL"
+subtitle: "Evaluating Transit Accessibility for People with Disabilities in Philadelphia"
+code-fold: true
+code-tools: true
 ---
 
-# Overview
+![](img/septa_overview.png){alt="SEPTA train at an accessible station" fig-align="center" width="80%"}
 
-This project analyzes **accessible transit coverage in Philadelphia** using
-OSM pedestrian networks, SEPTA stops with accessibility information, and ACS data.
+<small>Source: *Image from Valley Forge Tourism & Convention Board, “Accessible SEPTA Stations.”*[^septa-source]</small>
+
+[^septa-source]: <https://www.valleyforge.org/accessible-septa-stations/>
+
+## Overview
+
+Philadelphia’s public transit system is operated by the Southeastern Pennsylvania Transportation Authority (SEPTA) and includes bus, trolley, metro, and regional rail services. Together, these modes form a regionwide network that supports everyday trips to work, school, healthcare, and other essential destinations. 
+
+For people with disabilities, especially wheelchair users, transit access is closely tied to independence and equal opportunity. This raises a central equity concern: is SEPTA truly accessible and usable for wheelchair users in practice? This study begins with that broad issue and then moves into a more detailed analysis.
+
+## Research Questions
+
+This project examines the equity of wheelchair-accessible public transit coverage across Philadelphia at census tract levels. By mapping and measuring the service areas of accessible bus and rail stops, the analysis identifies where accessible coverage is strong versus limited and evaluates how these patterns compare with regular transit coverage. A key focus is quantifying the extent and geography of the accessibility gap, places where general transit access exists but wheelchair-friendly access may be weaker or missing.
+
+The analysis also examines whether accessibility outcomes exhibit spatial clustering and how both accessible coverage and gaps are associated with neighborhood needs and vulnerabilities, including the share of residents with disabilities, the proportion of older adults (65+), vehicle access, and household income. 
+
+Finally, the project applies clustering methods to group tracts into distinct accessibility-socioeconomic profiles, highlighting systematic patterns of advantage and disadvantage that can inform more targeted accessibility improvements.

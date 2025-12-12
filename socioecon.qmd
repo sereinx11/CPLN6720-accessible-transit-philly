@@ -2,4 +2,151 @@
 title: "Relationship with Socio-economic Variables"
 ---
 
-# Relationship with Socio-economic Variables
+## Correlation Matrix
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 8
+#| fig-height: 6
+
+import geopandas as gpd
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+
+tracts_reg = gpd.read_file("data/processed/tracts_reg_26918.gpkg")
+
+predictors = ["pct_disab", "med_hh_income_10k", "pct_no_vehicle", "pct_65plus"]
+
+reg_cols = ["acc_score", "diff_score"] + predictors
+reg_df = tracts_reg[reg_cols].dropna().copy()
+
+corr_vars = ["acc_score", "diff_score"] + predictors
+corr = reg_df[corr_vars].corr()
+
+fig, ax = plt.subplots(figsize=(8, 6))
+
+sns.heatmap(
+    corr,
+    cmap="coolwarm",
+    annot=True,
+    fmt=".2f",
+    vmin=-1,
+    vmax=1,
+    square=True,
+    cbar_kws={"shrink": 0.8},
+    ax=ax,
+)
+
+ax.set_title("Correlation matrix: accessibility scores and census covariates")
+plt.tight_layout()
+plt.show()
+```
+
+The correlation matrix shows that there is a relatively strong relationship between vehicle ownership and accessibility score.
+
+## Multicollinearity Diagnostics
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+from IPython.display import display
+
+X = reg_df[predictors].copy()
+X = sm.add_constant(X)
+
+vif_data = []
+for i, col in enumerate(X.columns):
+    vif_val = variance_inflation_factor(X.values, i)
+    vif_data.append({"variable": col, "VIF": vif_val})
+
+vif_df = (
+    pd.DataFrame(vif_data)
+    .query("variable != 'const'")
+    .reset_index(drop=True)
+)
+
+vif_display = vif_df.set_index("variable").T
+
+display(
+    vif_display.style
+        .format("{:.2f}")
+        .set_caption("Variance Inflation Factors for census predictors")
+)
+```
+
+Next, the analysis examines whether the regressions are statistically reliable and how accessibility scores relate to socio-demographic characteristics. Variance Inflation Factors (VIF) for all census predictors are below 2, indicating that multicollinearity among disability, income, vehicle ownership, and older-adult shares is not a substantive concern.
+
+## Linear Regression Models
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+def run_ols(dep_var, df, x_vars):
+    formula = dep_var + " ~ " + " + ".join(x_vars)
+    return smf.ols(formula, data=df).fit()
+
+model_acc = run_ols("acc_score", reg_df, predictors)
+model_diff = run_ols("diff_score", reg_df, predictors)
+
+
+def tidy_model(model):
+    coefs = model.params
+    se = model.bse
+    pvals = model.pvalues
+    return pd.DataFrame(
+        {
+            "term": coefs.index,
+            "coef": coefs.values,
+            "std_err": se.values,
+            "p_value": pvals.values,
+        }
+    ).reset_index(drop=True)
+
+
+tbl_acc = tidy_model(model_acc)
+tbl_diff = tidy_model(model_diff)
+
+fmt_cols = {
+    "coef": "{:.3f}",
+    "std_err": "{:.3f}",
+    "p_value": "{:.3f}",
+}
+
+print(
+    f"acc_score model: R² = {model_acc.rsquared:.3f}, "
+    f"Adj. R² = {model_acc.rsquared_adj:.3f}, "
+    f"N = {int(model_acc.nobs)}"
+)
+display(
+    tbl_acc.style
+        .format(fmt_cols)
+        .set_caption("OLS Regression Results: Accessible Score (acc_score)")
+)
+
+print(
+    f"\ndiff_score model: R² = {model_diff.rsquared:.3f}, "
+    f"Adj. R² = {model_diff.rsquared_adj:.3f}, "
+    f"N = {int(model_diff.nobs)}"
+)
+display(
+    tbl_diff.style
+        .format(fmt_cols)
+        .set_caption("OLS Regression Results: Gap Score (diff_score)")
+)
+```
+
+To assess socio-economic correlations of transit accessibility, we estimate two separate OLS models: one regresses the accessible score on all census variables we collected, and the other regresses the gap score (regular minus accessible) on the same set of predictors.
+
+In the accessible-score model, the share of households with no vehicle has a large positive and statistically significant coefficient, indicating that census tracts with more transit-reliant households tend to have better accessible coverage. By contrast, the share of residents aged 65 and over is significantly negative, suggesting that neighborhoods with larger older-adult populations are less well served by accessible bus and rail. Disability share and median household income are not significant predictors once the other variables are controlled for.
+
+The gap-score model has much lower explanatory power. In this model, median household income has a positive and significant coefficient, meaning that relatively wealthier tracts have larger gap between regular and accessible transit coverage. The share of households without a vehicle is also positively associated with the gap score, while disability share and the older-adult share are not statistically significant.

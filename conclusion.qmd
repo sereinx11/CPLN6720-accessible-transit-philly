@@ -2,4 +2,14 @@
 title: "Conclusion"
 ---
 
-# Conclusion
+![](img/conclusion.jpg){alt="SEPTA Network Overview" fig-align="center" width="80%"}
+
+<small>Source: *The Philadelphia Citizen, “Guest Commentary: Save SEPTA For My Mom.”*[^septa-source]</small>
+
+[^septa-source]: <https://thephiladelphiacitizen.org/guest-commentary-save-septa-for-mom/>
+
+**Accessible transit accessibility is highly uneven and reflects a structural spatial pattern.** Both high accessibility / high gap areas and low accessibility / low gap areas show clear spatial clustering.
+
+**Overall, the system reflects a pragmatic, demand-oriented pattern, with two sharply different groups observed within similarly high-accessibility areas.** Under constraints including SEPTA’s long-term budget pressure, aging infrastructure and difficulties in cross-agency coordination, accessibility improvements cannot be deployed uniformly. The system tends to direct limited incremental investment toward communities with higher transit dependence and higher potential use intensity. The clustering results show that within neighborhoods with similarly high overall accessibility, one group features high concentrations of people with disabilities and carless households where accessible scores are highest and gaps are relatively smaller, while another group is higher-income with lower disability shares where general accessibility is strong but accessible gaps are substantially larger. This contrast suggests that, under limited resources and slow system-wide progress, investment has begun to tilt toward riders with greater reliance on transit, producing a broadly reasonable but still insufficient alignment between supply and demand.
+
+**Current provision tracks overall transit supply and commuting demand more than it precisely targets vulnerable groups, and gaps are more likely to widen in the most developed network corridors.** The regression results indicate that, after controlling for other factors, the disability share itself is not statistically significant, while neighborhoods with higher shares of older adults exhibit noticeably weaker accessible outcomes. This implies that resources largely follow transit demand and the existing network rather than being precisely targeted to people with disabilities and older adults. Meanwhile, along corridors with the strongest conventional bus and rail networks, accessible levels are not low, but improvement lags behind overall network expansion, widening the gap between general accessibility and accessible accessibility. For non-core neighborhoods that are gradually aging and more likely to lose driving ability, this mismatch implies a potential dual risk of being both car-constrained and lacking accessible alternatives.

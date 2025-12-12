@@ -2,4 +2,320 @@
 title: "Clustering Analysis"
 ---
 
-# Clustering Analysis
+## Elbow Plot
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 5
+#| fig-height: 3.5
+#| fig-cap: "Elbow plot for K-means clustering."
+
+from pathlib import Path
+import geopandas as gpd
+import pandas as pd
+import altair as alt
+
+alt.data_transformers.disable_max_rows()
+
+clust_path = Path("data/processed/tracts_clusters_26918.gpkg")
+tracts_clust = gpd.read_file(clust_path)
+
+tracts_clust["cluster"] = tracts_clust["cluster"].astype("Int64")
+tracts_clust["cluster_str"] = tracts_clust["cluster"].astype(str)
+
+cluster_vars = [
+    "acc_score", "diff_score",
+    "pct_disab", "med_hh_income_10k",
+    "pct_no_vehicle", "pct_65plus",
+]
+
+rename_map_clust = {
+    "acc_score":          "Accessible score",
+    "diff_score":         "Gap (regular - accessible)",
+    "pct_disab":          "Pct disabled",
+    "pct_no_vehicle":     "Pct no vehicle",
+    "pct_65plus":         "Pct age 65+",
+    "med_hh_income_10k":  "Median household income ($10,000s)",
+}
+
+cluster_colors = {
+    "0": "#156B53",
+    "1": "#A64A02",
+    "2": "#50408A",
+    "3": "#B0196A",
+}
+cluster_order = ["0", "1", "2", "3"]
+
+df_cluster = (
+    tracts_clust[["GEOID", "cluster"] + cluster_vars]
+    .dropna()
+    .copy()
+)
+df_cluster["cluster"] = df_cluster["cluster"].astype(int)
+
+import matplotlib.pyplot as plt
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+X_elbow = df_cluster[cluster_vars].values
+scaler_elbow = StandardScaler()
+X_scaled_elbow = scaler_elbow.fit_transform(X_elbow)
+
+k_values = range(2, 9)
+inertias = []
+
+for k in k_values:
+    km = KMeans(n_clusters=k, random_state=42, n_init=10)
+    km.fit(X_scaled_elbow)
+    inertias.append(km.inertia_)
+
+fig, ax = plt.subplots(figsize=(5, 3.5))
+ax.plot(k_values, inertias, marker="o", markersize=4, color="#358D86")
+ax.set_xlabel("Number of clusters (k)")
+ax.set_ylabel("Inertia")
+ax.set_title("Elbow plot: accessibility + socio-economic features")
+ax.grid(True, alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+We used the Elbow plot to choose the number of clusters for K-Means. We selected **4 clusters** as a good balance between model simplicity and explanatory power.
+
+## Cluster Map
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+import json
+
+gdf_map = tracts_clust.copy()
+gdf_map = gdf_map.dropna(subset=["cluster"])
+gdf_map = gdf_map.to_crs(4326)
+gdf_map["geometry"] = gdf_map.geometry.simplify(tolerance=0.0002)
+gdf_map["cluster_str"] = gdf_map["cluster"].astype(int).astype(str)
+
+features = json.loads(gdf_map.to_json())["features"]
+geo_data = alt.Data(values=features)
+
+cluster_scale = alt.Scale(
+    domain=cluster_order,
+    range=[cluster_colors[c] for c in cluster_order],
+)
+
+cluster_map = (
+    alt.Chart(geo_data)
+    .mark_geoshape(
+        stroke="#d0d0d0",
+        strokeWidth=0.2
+    )
+    .project(type="mercator")
+    .encode(
+        color=alt.Color(
+            "properties.cluster_str:N",
+            title="Cluster",
+            scale=cluster_scale
+        ),
+        tooltip=[
+            alt.Tooltip("properties.NAMELSAD:N",      title="Tract"),
+            alt.Tooltip("properties.neighborhood:N",  title="Neighborhood"),
+            alt.Tooltip("properties.cluster_str:N",   title="Cluster"),
+            alt.Tooltip("properties.acc_score:Q",     title="Acc score", format=".2f"),
+            alt.Tooltip("properties.diff_score:Q",    title="Gap",       format=".2f"),
+        ],
+    )
+    .properties(
+        width=700,
+        height=600,
+        title="K-Means Clusters (Interactive Map)"
+    )
+)
+
+cluster_map
+```
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+from IPython.display import display
+
+cluster_mean = (
+    df_cluster
+    .groupby("cluster")[cluster_vars]
+    .mean()
+    .round(3)
+)
+
+cluster_size = (
+    df_cluster
+    .groupby("cluster")
+    .size()
+    .rename("Number of tracts")
+)
+
+cluster_summary = cluster_mean.join(cluster_size)
+cluster_summary = cluster_summary.rename(columns=rename_map_clust)
+cluster_summary.index.name = "Cluster"
+
+metric_cols = list(rename_map_clust.values())
+fmt_dict = {col: "{:.3f}" for col in metric_cols}
+
+display(
+    cluster_summary.style
+        .format(fmt_dict)
+        .set_caption("Cluster-level means of accessibility scores and socio-economic variables")
+)
+```
+
+## Variable Distributions
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 14
+#| fig-height: 8
+#| fig-cap: "Distributions of accessibility and socio-economic variables by cluster."
+
+import seaborn as sns
+
+sns.set(style="whitegrid")
+
+df_box = df_cluster.copy()
+df_box["cluster"] = df_box["cluster"].astype(int).astype(str)
+
+box_vars = [
+    "acc_score", "diff_score", "pct_disab",
+    "pct_no_vehicle", "pct_65plus", "med_hh_income_10k",
+]
+
+var_labels = {
+    "acc_score": "Accessible score",
+    "diff_score": "Gap (regular - accessible)",
+    "pct_disab": "Pct disabled",
+    "pct_no_vehicle": "Pct no vehicle",
+    "pct_65plus": "Pct age 65+",
+    "med_hh_income_10k": "Median household income ($10,000s)",
+}
+
+cluster_palette = [cluster_colors[c] for c in cluster_order]
+
+fig, axes = plt.subplots(2, 3, figsize=(14, 8), sharex=True)
+axes = axes.ravel()
+
+for ax, var in zip(axes, box_vars):
+    sns.boxplot(
+        data=df_box,
+        x="cluster",
+        y=var,
+        order=cluster_order,
+        palette=cluster_palette,
+        ax=ax,
+    )
+    ax.set_xlabel("Cluster")
+    ax.set_ylabel(var_labels.get(var, var))
+    ax.set_title(f"{var_labels.get(var, var)} by cluster")
+
+plt.tight_layout()
+plt.show()
+```
+
+Building on the regression results, we next use K-means clustering to identify broader “types” of census tracts that share similar accessibility and socio-economic profiles.
+
+**Cluster 0: Older, car-owning, relatively well-off areas**
+Cluster 0 consists of neighborhoods with high shares of older adults, relatively low rates of zero-vehicle households, and comparatively high incomes. These areas are not the core transit-reliant population and, at the same time, have the weakest transit accessibility overall although they have relatively lower disability rates.
+
+**Cluster 1: Low-income, highly transit-dependent areas with many disabled residents**
+Cluster 1 includes low-income neighborhoods with the highest disability share and the highest proportion of households without a vehicle. These areas have the highest accessible scores of all clusters and only a moderate accessibility gap, showing that where transit exists it is relatively well adapted for wheelchair users. This cluster represents the most vulnerable group but also the one that benefits most from accessible transit.
+
+**Cluster 2: High-income, high-gap areas with few disabled residents**
+Cluster 2 is characterized by relatively high accessible scores but the largest gap between regular and accessible coverage. These areas have the highest median household incomes and the lowest disability shares. Vehicle ownership is not especially high, suggesting that a sizable share of residents may prefer or normally use public transit. In these wealthier, transit-preferring areas, accessible service coverage is notably behind the level of general transit provision.
+
+**Cluster 3: Moderate-access, relatively low-income, mixed-need areas with small gap**
+Cluster 3 contains the largest number of tracts. These neighborhoods have moderate transit accessibility, relatively low incomes, and slightly elevated disability shares, but they show the smallest gap between regular and accessible coverage. In other words, although overall service levels are not extreme, accessible transit is broadly aligned with general transit in these mixed-need areas.
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+df_scatter = (
+    pd.DataFrame(df_cluster)
+    .merge(
+        tracts_clust[["GEOID", "NAMELSAD", "neighborhood"]],
+        on="GEOID",
+        how="left"
+    )
+)
+
+if "geometry" in df_scatter.columns:
+    df_scatter = df_scatter.drop(columns=["geometry"])
+
+df_scatter = df_scatter.dropna(subset=["cluster", "acc_score", "pct_disab"])
+df_scatter["cluster"] = df_scatter["cluster"].astype(int).astype(str)
+
+cluster_scale = alt.Scale(
+    domain=cluster_order,
+    range=[cluster_colors[c] for c in cluster_order],
+)
+
+scatter_chart = (
+    alt.Chart(df_scatter)
+    .mark_circle(size=60, opacity=0.7, stroke="white", strokeWidth=0.5)
+    .encode(
+        x=alt.X(
+            "pct_disab:Q",
+            title="Population with disability (%)",
+            scale=alt.Scale(zero=False),
+        ),
+        y=alt.Y(
+            "acc_score:Q",
+            title="Accessible score",
+            scale=alt.Scale(zero=False),
+        ),
+        size=alt.Size(
+            "diff_score:Q",
+            title="Gap (regular - accessible)",
+            scale=alt.Scale(range=[20, 500]),
+        ),
+        color=alt.Color(
+            "cluster:N",
+            title="Cluster",
+            scale=cluster_scale,
+        ),
+        tooltip=[
+            alt.Tooltip("neighborhood:N",       title="Neighborhood"),
+            alt.Tooltip("cluster:N",            title="Cluster"),
+            alt.Tooltip("pct_disab:Q",          title="Pct disabled", format=".1f"),
+            alt.Tooltip("acc_score:Q",          title="Accessible score", format=".2f"),
+            alt.Tooltip("diff_score:Q",         title="Gap", format=".2f"),
+            alt.Tooltip("med_hh_income_10k:Q", title="Median income ($10k)", format=".1f"),
+        ],
+    )
+    .properties(
+        width=700,
+        height=500,
+        title="Accessibility vs disability by cluster"
+    )
+    .interactive()
+)
+
+scatter_chart
+```
+
+The scatterplot shows a clear “three corners plus a middle” pattern. 
+
+Cluster 1 (orange) sits in the upper-right with high disability shares and high accessible scores, meaning high-need, transit-dependent areas where accessibility investment is relatively strong. 
+
+Cluster 2 (purple) also has high accessible scores but lower disability shares and noticeably larger bubbles (bigger gaps), suggesting affluent, transit-using areas where accessibility lags behind regular service. 
+
+Cluster 0 (green) lies lower on the plot with low accessible scores and relatively few disabled residents, which are older, car-oriented areas that are not core transit markets and are poorly served. 
+
+Cluster 3 (pink) occupies the middle with moderate need and small gaps. 
+
+Overall, the pattern is consistent with a partial supply-demand match: people who need accessible transit cluster in places with better service, and SEPTA’s limited accessibility investments appear to tilt toward higher-need neighborhoods rather than wealthier, low-disability areas.

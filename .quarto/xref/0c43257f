@@ -1,1 +1,1 @@
-{"entries":[],"headings":["relationship-with-socio-economic-variables"]}
+{"entries":[{"caption":"Variance Inflation Factors for census predictors","key":"T_0b658","order":{"number":1,"section":[0,2,0,0,0,0,0]}},{"caption":"OLS Regression Results: Gap Score (diff_score)","key":"T_0bc8a","order":{"number":3,"section":[0,3,0,0,0,0,0]}},{"caption":"OLS Regression Results: Accessible Score (acc_score)","key":"T_6c8ad","order":{"number":2,"section":[0,3,0,0,0,0,0]}}],"headings":["correlation-matrix","multicollinearity-diagnostics","linear-regression-models"]}

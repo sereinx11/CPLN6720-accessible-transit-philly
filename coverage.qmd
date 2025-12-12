@@ -1,5 +1,659 @@
 ---
 title: "Coverage Measurement"
+code-fold: true
+code-tools: true
 ---
 
-# Coverage Measurement
+## Accessibility Overview
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 8
+#| fig-height: 8
+#| fig-cap: "SEPTA stops by mode and wheelchair accessibility."
+
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import contextily as cx
+
+stops_gdf = gpd.read_file("data/processed/stops_phila_26918.gpkg")
+bus_stops = stops_gdf.query("mode == 'bus'")
+rail_stops = stops_gdf.query("mode == 'rail'")
+
+bus_acc = bus_stops.query("wheelchair_boarding == 1")
+bus_nacc = bus_stops.query("wheelchair_boarding == 0")
+rail_acc = rail_stops.query("wheelchair_boarding == 1")
+rail_nacc = rail_stops.query("wheelchair_boarding == 0")
+
+fig, ax = plt.subplots(figsize=(8, 8))
+
+bus_nacc.plot(
+    ax=ax, marker="o", markersize=3, color="#E69F8B",
+    label="Bus (not accessible)"
+)
+bus_acc.plot(
+    ax=ax, marker="o", markersize=3, color="#8ABDB9",
+    label="Bus (accessible)"
+)
+
+rail_nacc.plot(
+    ax=ax, marker="s", markersize=5, color="#F06140",
+    label="Rail (not accessible)"
+)
+rail_acc.plot(
+    ax=ax, marker="s", markersize=5, color="#358D86",
+    label="Rail (accessible)"
+)
+
+cx.add_basemap(
+    ax,
+    crs=stops_gdf.crs.to_string(),
+    source=cx.providers.CartoDB.Positron,
+)
+
+ax.set_axis_off()
+ax.set_title("SEPTA Stops in Philadelphia: Accessibility by Mode", fontsize=12)
+ax.legend(loc="lower right", fontsize=8, frameon=True)
+
+plt.tight_layout()
+plt.show()
+```
+
+We first created an overview map of transit stops. The map shows all bus and rail (metro and regional rail) stops in Philadelphia and classifies each as either wheelchair-accessible or not. This provides a baseline picture of where transit service exists and which locations are accessible, forming the starting point for the coverage and equity analyses in the following maps.
+
+## Coverage Buffers
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 14
+#| fig-height: 7
+#| out-width: "100%"
+#| fig-dpi: 300
+#| fig-cap: "Bus coverage: Euclidean vs network-based 10-minute walks."
+
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import contextily as cx
+from matplotlib.patches import Patch
+
+buffers = gpd.read_file("data/processed/coverage_buffers_025_05.gpkg")
+
+minx, miny, maxx, maxy = buffers.total_bounds
+
+bus_euclid_all = buffers.query(
+    "mode == 'bus' and metric == 'euclidean' and access == 'all'"
+)
+bus_euclid_acc = buffers.query(
+    "mode == 'bus' and metric == 'euclidean' and access == 'accessible'"
+)
+bus_net_all = buffers.query(
+    "mode == 'bus' and metric == 'network' and access == 'all'"
+)
+bus_net_acc = buffers.query(
+    "mode == 'bus' and metric == 'network' and access == 'accessible'"
+)
+
+rail_euclid_all = buffers.query(
+    "mode == 'rail' and metric == 'euclidean' and access == 'all'"
+)
+rail_euclid_acc = buffers.query(
+    "mode == 'rail' and metric == 'euclidean' and access == 'accessible'"
+)
+rail_net_all = buffers.query(
+    "mode == 'rail' and metric == 'network' and access == 'all'"
+)
+rail_net_acc = buffers.query(
+    "mode == 'rail' and metric == 'network' and access == 'accessible'"
+)
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 7), sharex=True, sharey=True)
+titles = ["Bus coverage (Euclidean buffers)", "Bus coverage (Network-based buffers)"]
+
+bus_euclid_legend = [
+    Patch(facecolor="#8ABDB9", alpha=0.5, label="All stops, 0.5 mile (Euclidean)"),
+    Patch(facecolor="#358D86", alpha=0.5, label="Accessible stops, 0.25 mile (Euclidean)"),
+]
+bus_net_legend = [
+    Patch(facecolor="#8ABDB9", alpha=0.5, label="All stops, 0.5 mile (Network)"),
+    Patch(facecolor="#358D86", alpha=0.5, label="Accessible stops, 0.25 mile (Network)"),
+]
+
+for i, ax in enumerate(axes):
+    if i == 0:
+        bus_euclid_all.plot(ax=ax, color="#8ABDB9", alpha=0.5, edgecolor="none")
+        bus_euclid_acc.plot(ax=ax, color="#358D86", alpha=0.5, edgecolor="none")
+        legend_handles = bus_euclid_legend
+    else:
+        bus_net_all.plot(ax=ax, color="#8ABDB9", alpha=0.5, edgecolor="none")
+        bus_net_acc.plot(ax=ax, color="#358D86", alpha=0.5, edgecolor="none")
+        legend_handles = bus_net_legend
+
+    bus_stops.plot(ax=ax, markersize=1, color="black", alpha=0.6)
+
+    cx.add_basemap(
+        ax,
+        crs=stops_gdf.crs.to_string(),
+        source=cx.providers.CartoDB.Positron,
+    )
+
+    ax.set_xlim(minx, maxx)
+    ax.set_ylim(miny, maxy)
+
+    ax.set_axis_off()
+    ax.set_title(titles[i], fontsize=12)
+    ax.legend(handles=legend_handles, loc="lower right", fontsize=8, frameon=True)
+
+fig.tight_layout()
+plt.show()
+plt.close(fig)
+```
+
+Most of the city is covered by accessible service because the bus network is relatively dense. Since the network-based buffer follows the actual street network rather than straight-line distance, it produces more realistic and accurate coverage results than the Euclidean buffer showing on the left.
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+#| fig-width: 14
+#| fig-height: 7
+#| out-width: "100%"
+#| fig-dpi: 300
+#| fig-cap: "Rail coverage: Euclidean vs network-based 10-minute walks."
+
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+import contextily as cx
+
+fig, axes = plt.subplots(1, 2, figsize=(14, 7), sharex=True, sharey=True)
+titles = ["Rail coverage (Euclidean buffers)", "Rail coverage (Network-based buffers)"]
+
+rail_euclid_legend = [
+    Patch(facecolor="#E69F8B", alpha=0.5, label="All stops, 0.5 mile (Euclidean)"),
+    Patch(facecolor="#F06140", alpha=0.5, label="Accessible stops, 0.25 mile (Euclidean)"),
+]
+rail_net_legend = [
+    Patch(facecolor="#E69F8B", alpha=0.5, label="All stops, 0.5 mile (Network)"),
+    Patch(facecolor="#F06140", alpha=0.5, label="Accessible stops, 0.25 mile (Network)"),
+]
+
+for i, ax in enumerate(axes):
+    if i == 0:
+        rail_euclid_all.plot(ax=ax, color="#E69F8B", alpha=0.5, edgecolor="none")
+        rail_euclid_acc.plot(ax=ax, color="#F06140", alpha=0.5, edgecolor="none")
+        legend_handles = rail_euclid_legend
+    else:
+        rail_net_all.plot(ax=ax, color="#E69F8B", alpha=0.5, edgecolor="none")
+        rail_net_acc.plot(ax=ax, color="#F06140", alpha=0.5, edgecolor="none")
+        legend_handles = rail_net_legend
+
+    rail_stops.plot(ax=ax, markersize=2, color="black", alpha=0.6)
+
+    cx.add_basemap(
+        ax,
+        crs=stops_gdf.crs.to_string(),
+        source=cx.providers.CartoDB.Positron,
+    )
+
+    ax.set_xlim(minx, maxx)
+    ax.set_ylim(miny, maxy)
+
+    ax.set_axis_off()
+    ax.set_title(titles[i], fontsize=12)
+    ax.legend(handles=legend_handles, loc="lower right", fontsize=8, frameon=True)
+
+fig.tight_layout()
+plt.show()
+plt.close(fig)
+```
+
+For rail, accessible coverage is concentrated in small areas around stations. Coverage tends to follow narrow corridors along the lines, especially compared with the bus network, showing that rail only provides strong access in station areas for wheelchair users.
+
+## Accessibility Scores
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+from pathlib import Path
+import geopandas as gpd
+import altair as alt
+import json
+
+alt.data_transformers.disable_max_rows()
+
+tract_file = Path("data/processed/tracts_scores_26918.gpkg")
+tracts = gpd.read_file(tract_file)
+
+tracts_wgs = tracts.to_crs(4326)
+features = json.loads(tracts_wgs.to_json())["features"]
+geo_data = alt.Data(values=features)
+
+tooltip_fields = [
+    alt.Tooltip("properties.NAMELSAD:N",      title="Census tract"),
+    alt.Tooltip("properties.neighborhood:N", title="Neighborhood"),
+    alt.Tooltip("properties.reg_score:Q",    title="Regular score",                format=".2f"),
+    alt.Tooltip("properties.acc_score:Q",    title="Accessible score",             format=".2f"),
+    alt.Tooltip("properties.diff_score:Q",   title="Gap (regular - accessible)",   format=".2f"),
+]
+
+color_acc_scale = alt.Scale(
+    domain=[0, 2],
+    range=["#FFFFFF", "#D6EFEB", "#1E5955"],
+)
+
+base_map = (
+    alt.Chart(geo_data)
+    .mark_geoshape(stroke="white", strokeWidth=0.2)
+    .properties(width=350, height=450)
+    .project(type="mercator")
+)
+
+chart_reg = (
+    base_map
+    .encode(
+        color=alt.Color(
+            "properties.reg_score:Q",
+            title="Regular score",
+            scale=color_acc_scale,
+        ),
+        tooltip=tooltip_fields,
+    )
+    .properties(
+        title="Overall regular score (bus + rail, network-based)"
+    )
+)
+
+chart_acc = (
+    base_map
+    .encode(
+        color=alt.Color(
+            "properties.acc_score:Q",
+            title="Accessible score",
+            scale=color_acc_scale,
+        ),
+        tooltip=tooltip_fields,
+    )
+    .properties(
+        title="Overall accessible score (bus + rail, network-based)"
+    )
+)
+
+
+(chart_reg | chart_acc)
+```
+
+Then, we translated the network-based coverage results into census tract-level accessibility scores, separately for regular transit and accessible transit. These scores summarize how much bus and rail coverage each tract receives.
+
+The accessible score is systematically lower than the regular score, indicating that wheelchair users experience reduced levels of transit accessibility overall compared with the general population.
+
+```{python}
+diff_min = float(tracts["diff_score"].min())
+diff_max = float(tracts["diff_score"].max())
+
+color_gap_scale = alt.Scale(
+    domain=[diff_min, diff_max],
+    range=["#FFFFFF", "#FADFD7", "#A6341B"],
+)
+
+chart_gap = (
+    base_map
+    .encode(
+        color=alt.Color(
+            "properties.diff_score:Q",
+            title="Gap (regular score – accessible score)",
+            scale=color_gap_scale,
+        ),
+        tooltip=tooltip_fields,
+    )
+    .properties(
+        title="Gap between regular and accessible coverage\n(regular score – accessible score)"
+    )
+)
+
+chart_gap
+```
+
+The gap score measures the disparity between overall transit accessibility and accessibility for wheelchair users at the census tract level. It computed as the difference between regular score and accessible score (regular score - accessible score). Higher gap scores indicate census tracts where transit service exists, but a smaller share of that service is wheelchair-accessible, while scores closer to zero (smaller gap) indicate more comparable levels of accessibility for the general network and for people with disabilities.
+
+
+```{python}
+#| label: tbl-rankings
+#| echo: true
+#| warning: false
+#| message: false
+
+import pandas as pd
+from IPython.display import HTML, display
+
+cols_reg = [
+    "NAMELSAD",
+    "neighborhood",
+    "bus_reg_cov", "rail_reg_cov",
+    "reg_score",
+]
+
+cols_acc = [
+    "NAMELSAD",
+    "neighborhood",
+    "bus_acc_cov", "rail_acc_cov",
+    "acc_score",
+]
+
+cols_diff = [
+    "NAMELSAD",
+    "neighborhood",
+    "reg_score", "acc_score", "diff_score",
+]
+
+def make_ranked_table(gdf, sort_col, ascending, cols):
+    df = (
+        gdf.sort_values(sort_col, ascending=ascending)
+           .head(5)[cols]
+           .reset_index(drop=True)
+    )
+    df.index = df.index + 1
+    return df
+
+top5_reg = make_ranked_table(tracts, "reg_score", ascending=False, cols=cols_reg)
+bot5_reg = make_ranked_table(tracts, "reg_score", ascending=True, cols=cols_reg)
+
+top5_acc = make_ranked_table(tracts, "acc_score", ascending=False, cols=cols_acc)
+bot5_acc = make_ranked_table(tracts, "acc_score", ascending=True, cols=cols_acc)
+
+top5_diff = make_ranked_table(tracts, "diff_score", ascending=False, cols=cols_diff)
+bot5_diff = make_ranked_table(tracts, "diff_score", ascending=True, cols=cols_diff)
+
+rename_map = {
+    "NAMELSAD":       "Census tract",
+    "neighborhood":   "Neighborhood",
+    "bus_reg_cov":    "Bus coverage (regular)",
+    "rail_reg_cov":   "Rail coverage (regular)",
+    "bus_acc_cov":    "Bus coverage (accessible)",
+    "rail_acc_cov":   "Rail coverage (accessible)",
+    "reg_score":      "Regular score",
+    "acc_score":      "Accessible score",
+    "diff_score":     "Gap (regular - accessible)",
+}
+
+def prep_table(df):
+    df = df.rename(columns=rename_map).copy()
+    df.index.name = "Rank"
+    return df
+
+top5_reg_disp = prep_table(top5_reg)
+bot5_reg_disp = prep_table(bot5_reg)
+top5_acc_disp = prep_table(top5_acc)
+bot5_acc_disp = prep_table(bot5_acc)
+top5_diff_disp = prep_table(top5_diff)
+bot5_diff_disp = prep_table(bot5_diff)
+
+metric_cols = [
+    "Bus coverage (regular)",
+    "Rail coverage (regular)",
+    "Bus coverage (accessible)",
+    "Rail coverage (accessible)",
+    "Regular score",
+    "Accessible score",
+    "Gap (regular - accessible)",
+]
+fmt_dict = {col: "{:.2f}" for col in metric_cols}
+
+tables = {
+    "reg_top": (
+        "Top 5 tracts by regular score",
+        top5_reg_disp.style.format(fmt_dict),
+    ),
+    "reg_bottom": (
+        "Bottom 5 tracts by regular score",
+        bot5_reg_disp.style.format(fmt_dict),
+    ),
+    "acc_top": (
+        "Top 5 tracts by accessible score",
+        top5_acc_disp.style.format(fmt_dict),
+    ),
+    "acc_bottom": (
+        "Bottom 5 tracts by accessible score",
+        bot5_acc_disp.style.format(fmt_dict),
+    ),
+    "gap_top": (
+        "Top 5 tracts with largest gap (regular - accessible)",
+        top5_diff_disp.style.format(fmt_dict),
+    ),
+    "gap_bottom": (
+        "Bottom 5 tracts with smallest gap (regular - accessible)",
+        bot5_diff_disp.style.format(fmt_dict),
+    ),
+}
+
+order = [
+    "reg_top",
+    "reg_bottom",
+    "acc_top",
+    "acc_bottom",
+    "gap_top",
+    "gap_bottom",
+]
+
+html_parts = []
+
+html_parts.append(
+    '<label for="rank-select"><strong>Select ranking type: </strong></label>'
+    '<select id="rank-select" onchange="showRankTable(this.value)">'
+)
+for key in order:
+    title, _ = tables[key]
+    html_parts.append(f'<option value="{key}">{title}</option>')
+html_parts.append("</select>")
+
+html_parts.append('<div id="rank-tables-container" style="margin-top: 1rem;">')
+
+for key in order:
+    title, styler = tables[key]
+    tbl_html = styler.to_html()
+    html_parts.append(
+        f'<div id="tbl-{key}" style="display:none; margin-top:0.5rem;">'
+        f'<h4>{title}</h4>'
+        f"{tbl_html}"
+        "</div>"
+    )
+
+html_parts.append("</div>")
+
+html_parts.append("""
+<script>
+function showRankTable(key) {
+  const ids = ["reg_top","reg_bottom","acc_top","acc_bottom","gap_top","gap_bottom"];
+  ids.forEach(function(id) {
+    const el = document.getElementById('tbl-' + id);
+    if (el) {
+      el.style.display = (id === key) ? 'block' : 'none';
+    }
+  });
+}
+showRankTable("reg_top");
+</script>
+""")
+
+display(HTML("".join(html_parts)))
+```
+
+Based on the previous scoring process, the table reports the Top 5 and Bottom 5 census tracts and neighborhoods ranked by both regular and accessible scores and gap scores. It’s important to note that neighborhood boundaries are normally bigger than census tract boundaries, so some neighborhoods may include multiple census tracts.
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+import altair as alt
+
+tracts_df = tracts.drop(columns="geometry").copy()
+
+gap_scatter = (
+    alt.Chart(tracts_df)
+    .mark_circle(size=60, opacity=0.8, color="#358D86")
+    .encode(
+        x=alt.X(
+            "acc_score:Q",
+            title="Accessible score",
+        ),
+        y=alt.Y(
+            "diff_score:Q",
+            title="Gap (regular - accessible)",
+        ),
+        tooltip=[
+            alt.Tooltip("NAMELSAD:N",       title="Census tract"),
+            alt.Tooltip("neighborhood:N",  title="Neighborhood"),
+            alt.Tooltip("bus_reg_cov:Q",   title="Bus coverage (regular)",      format=".2f"),
+            alt.Tooltip("rail_reg_cov:Q",  title="Rail coverage (regular)",     format=".2f"),
+            alt.Tooltip("bus_acc_cov:Q",   title="Bus coverage (accessible)",   format=".2f"),
+            alt.Tooltip("rail_acc_cov:Q",  title="Rail coverage (accessible)",  format=".2f"),
+            alt.Tooltip("reg_score:Q",     title="Regular score",               format=".2f"),
+            alt.Tooltip("acc_score:Q",     title="Accessible score",            format=".2f"),
+            alt.Tooltip("diff_score:Q",    title="Gap (regular - accessible)",  format=".2f"),
+        ],
+    )
+    .properties(
+        title="Tract-level accessibility: gap vs accessible score",
+        width=400,
+        height=400,
+    )
+    .interactive()
+)
+
+gap_scatter
+```
+
+The gap plot relates each tract’s accessible score (x-axis) to its gap score (y-axis). Because the total regular score is capped at 2 (bus + rail), tracts with very high overall coverage but only moderate accessible coverage tend to fall along the line y=2-x. These points represent places where the transit network is dense in general, but a substantial share of stops are not wheelchair-accessible.
+
+A second pattern is the prominent vertical cluster around an accessible score of approximately 1 (x=1). This reflects tracts that have strong accessible bus coverage (close to the maximum of 1 for bus) but very limited accessible rail service. In these tracts, wheelchair users can typically reach buses but have few or no accessible rail options.
+
+## Spatial Autocorrelation
+
+```{python}
+#| echo: true
+#| warning: false
+#| message: false
+
+import numpy as np
+import pandas as pd
+import altair as alt
+from libpysal.weights import Queen
+from libpysal.weights.spatial_lag import lag_spatial
+from esda.moran import Moran
+
+w_queen = Queen.from_dataframe(tracts)
+w_queen.transform = "r"
+
+def moran_stats_and_add_cols(gdf, col, w, prefix=""):
+    """
+    Compute global Moran's I for a column, and add standardized value and
+    spatial lag as new columns with the given prefix.
+    """
+    y = gdf[col].values.astype(float)
+    y_mean = y.mean()
+    y_std = y.std()
+    z = (y - y_mean) / y_std
+
+    wz = lag_spatial(w, z)
+
+    gdf[f"{prefix}_z"] = z
+    gdf[f"{prefix}_wz"] = wz
+
+    mi = Moran(y, w)
+    print(f"{col} — Moran's I: {mi.I:.4f}, p-value (permutation): {mi.p_sim:.4f}")
+    return mi
+
+tracts_moran = tracts.drop(columns="geometry").copy()
+
+mi_reg = moran_stats_and_add_cols(tracts_moran, "reg_score", w_queen, prefix="reg")
+mi_acc = moran_stats_and_add_cols(tracts_moran, "acc_score", w_queen, prefix="acc")
+mi_diff = moran_stats_and_add_cols(tracts_moran, "diff_score", w_queen, prefix="diff")
+
+brush = alt.selection_interval(name="moran_brush")
+
+base = alt.Chart(tracts_moran).add_params(brush)
+
+tooltip_fields = [
+    alt.Tooltip("NAMELSAD:N",     title="Census tract"),
+    alt.Tooltip("neighborhood:N", title="Neighborhood"),
+    alt.Tooltip("reg_score:Q",    title="Regular score",    format=".2f"),
+    alt.Tooltip("acc_score:Q",    title="Accessible score", format=".2f"),
+    alt.Tooltip("diff_score:Q",   title="Gap (reg - acc)",  format=".2f"),
+]
+
+def moran_chart(z_col, wz_col, color, title, x_label, y_label):
+    pts = (
+        base
+        .mark_circle(size=50)
+        .encode(
+            x=alt.X(f"{z_col}:Q", title=x_label),
+            y=alt.Y(f"{wz_col}:Q", title=y_label),
+            color=alt.condition(brush, alt.value(color), alt.value("#CCCCCC")),
+            opacity=alt.condition(brush, alt.value(0.9), alt.value(0.15)),
+            tooltip=tooltip_fields,
+        )
+        .properties(width=280, height=280, title=title)
+    )
+
+    beta = np.polyfit(tracts_moran[z_col], tracts_moran[wz_col], 1)[0]
+    x_min, x_max = tracts_moran[z_col].min(), tracts_moran[z_col].max()
+    x_vals = np.linspace(x_min, x_max, 100)
+    line_data = pd.DataFrame({z_col: x_vals, wz_col: beta * x_vals})
+    line = (
+        alt.Chart(line_data)
+        .mark_line(color="black")
+        .encode(
+            x=alt.X(f"{z_col}:Q"),
+            y=alt.Y(f"{wz_col}:Q"),
+        )
+    )
+
+    hline = (
+        alt.Chart(pd.DataFrame({wz_col: [0]}))
+        .mark_rule(color="gray")
+        .encode(y=f"{wz_col}:Q")
+    )
+    vline = (
+        alt.Chart(pd.DataFrame({z_col: [0]}))
+        .mark_rule(color="gray")
+        .encode(x=f"{z_col}:Q")
+    )
+
+    return pts + line + hline + vline
+
+chart_reg = moran_chart(
+    "reg_z",
+    "reg_wz",
+    color="#F06140",
+    title="Moran scatterplot: Regular score",
+    x_label="reg_score (standardized)",
+    y_label="Spatial lag of reg_score",
+)
+
+chart_acc = moran_chart(
+    "acc_z",
+    "acc_wz",
+    color="#1E5955",
+    title="Moran scatterplot: Accessible score",
+    x_label="acc_score (standardized)",
+    y_label="Spatial lag of acc_score",
+)
+
+chart_diff = moran_chart(
+    "diff_z",
+    "diff_wz",
+    color="#A6341B",
+    title="Moran scatterplot: Gap (reg - acc)",
+    x_label="diff_score (standardized)",
+    y_label="Spatial lag of diff_score",
+)
+
+(chart_reg | chart_acc) & chart_diff
+```
+
+Moran’s I is used to test whether the accessibility measures are spatially clustered. The Moran scatterplots plot each tract’s standardized accessibility (regular, accessible, and gap scores) against the spatial lag of that score. In all three cases, the fitted line has a positive slope and the Moran’s I statistics are positive and statistically significant. This means that tracts with high accessibility scores tend to be located near other high-accessibility tracts, while tracts with low scores tend to cluster together, rather than being randomly scattered across the city.

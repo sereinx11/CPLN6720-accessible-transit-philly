@@ -5,17 +5,15 @@ project:
 website:
   title: "Accessible Transit in Philadelphia"
   sidebar:
-    style: "docked"      
-    search: true         
-    logo: img/profile.jpg  
+    style: "docked"
+    search: true
+    logo: img/profile.png
     contents:
-      - section: "Overview"
-        contents:
-          - index.qmd
+      - text: "Overview"
+        href: index.qmd
 
-      - section: "Methods"
-        contents:
-          - methods.qmd
+      - text: "Methods"
+        href: methods.qmd
 
       - section: "Analysis & Results"
         contents:
@@ -26,18 +24,17 @@ website:
           - text: "Clustering Analysis"
             href: clustering.qmd
 
-      - section: "Conclusion"
-        contents:
-          - conclusion.qmd
+      - text: "Conclusion"
+        href: conclusion.qmd
 
-    # tools:               
-      # - icon: github
-        # href: 
+    tools:               
+      - icon: github
+        href: "https://github.com/sereinx11/CPLN6720-accessible-transit-philly"
 
 format:
   html:
-    theme: cosmo         
-    css: styles.css      
+    theme: cosmo
+    css: styles.css
     toc: true
     code-fold: true
     page-layout: article

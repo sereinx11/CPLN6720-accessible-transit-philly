@@ -20,10 +20,45 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -68,6 +103,9 @@ ul.task-list li input[type="checkbox"] {
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 <link rel="stylesheet" href="styles.css">
@@ -97,9 +135,12 @@ ul.task-list li input[type="checkbox"] {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
       <a href="./index.html" class="sidebar-logo-link">
-      <img src="./img/profile.jpg" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
-      <img src="./img/profile.jpg" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      <img src="./img/profile.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./img/profile.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
+      <div class="sidebar-tools-main">
+    <a href="https://github.com/sereinx11/CPLN6720-accessible-transit-philly" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-github"></i></a>
+</div>
       </div>
         <div class="mt-2 flex-shrink-0 align-items-center">
         <div class="sidebar-search">
@@ -108,49 +149,27 @@ ul.task-list li input[type="checkbox"] {
         </div>
     <div class="sidebar-menu-container"> 
     <ul class="list-unstyled mt-1">
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
- <span class="menu-text">Overview</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Overview</span></a>
   </div>
 </li>
-      </ul>
-  </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
- <span class="menu-text">Methods</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./methods.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Methods</span></a>
   </div>
 </li>
-      </ul>
-  </li>
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
  <span class="menu-text">Analysis &amp; Results</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
             <i class="bi bi-chevron-right ms-2"></i>
           </a> 
       </div>
-      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./coverage.html" class="sidebar-item-text sidebar-link">
@@ -171,23 +190,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
       </ul>
   </li>
-        <li class="sidebar-item sidebar-item-section">
-      <div class="sidebar-item-container"> 
-            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
- <span class="menu-text">Conclusion</span></a>
-          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
-            <i class="bi bi-chevron-right ms-2"></i>
-          </a> 
-      </div>
-      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
-          <li class="sidebar-item">
+        <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./conclusion.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">Conclusion</span></a>
   </div>
 </li>
-      </ul>
-  </li>
     </ul>
     </div>
 </nav>
@@ -198,7 +206,9 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#relationship-with-socio-economic-variables" id="toc-relationship-with-socio-economic-variables" class="nav-link active" data-scroll-target="#relationship-with-socio-economic-variables">Relationship with Socio-economic Variables</a></li>
+  <li><a href="#correlation-matrix" id="toc-correlation-matrix" class="nav-link active" data-scroll-target="#correlation-matrix">Correlation Matrix</a></li>
+  <li><a href="#multicollinearity-diagnostics" id="toc-multicollinearity-diagnostics" class="nav-link" data-scroll-target="#multicollinearity-diagnostics">Multicollinearity Diagnostics</a></li>
+  <li><a href="#linear-regression-models" id="toc-linear-regression-models" class="nav-link" data-scroll-target="#linear-regression-models">Linear Regression Models</a></li>
   </ul>
 </nav>
     </div>
@@ -224,8 +234,316 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<section id="relationship-with-socio-economic-variables" class="level1">
-<h1>Relationship with Socio-economic Variables</h1>
+<section id="correlation-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="correlation-matrix">Correlation Matrix</h2>
+<div id="560ae9bf" class="cell" data-fig-height="6" data-fig-width="8" data-message="false" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.api <span class="im">as</span> sm</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.outliers_influence <span class="im">import</span> variance_inflation_factor</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>tracts_reg <span class="op">=</span> gpd.read_file(<span class="st">"data/processed/tracts_reg_26918.gpkg"</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>predictors <span class="op">=</span> [<span class="st">"pct_disab"</span>, <span class="st">"med_hh_income_10k"</span>, <span class="st">"pct_no_vehicle"</span>, <span class="st">"pct_65plus"</span>]</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>reg_cols <span class="op">=</span> [<span class="st">"acc_score"</span>, <span class="st">"diff_score"</span>] <span class="op">+</span> predictors</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>reg_df <span class="op">=</span> tracts_reg[reg_cols].dropna().copy()</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>corr_vars <span class="op">=</span> [<span class="st">"acc_score"</span>, <span class="st">"diff_score"</span>] <span class="op">+</span> predictors</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>corr <span class="op">=</span> reg_df[corr_vars].corr()</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="dv">6</span>))</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>sns.heatmap(</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    corr,</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    cmap<span class="op">=</span><span class="st">"coolwarm"</span>,</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    annot<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    fmt<span class="op">=</span><span class="st">".2f"</span>,</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    vmin<span class="op">=-</span><span class="dv">1</span>,</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    vmax<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    square<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    cbar_kws<span class="op">=</span>{<span class="st">"shrink"</span>: <span class="fl">0.8</span>},</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>ax,</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Correlation matrix: accessibility scores and census covariates"</span>)</span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="socioecon_files/figure-html/cell-2-output-1.png" width="642" height="566" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The correlation matrix shows that there is a relatively strong relationship between vehicle ownership and accessibility score.</p>
+</section>
+<section id="multicollinearity-diagnostics" class="level2">
+<h2 class="anchored" data-anchor-id="multicollinearity-diagnostics">Multicollinearity Diagnostics</h2>
+<div id="0c50e7e6" class="cell" data-message="false" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> reg_df[predictors].copy()</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> sm.add_constant(X)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>vif_data <span class="op">=</span> []</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, col <span class="kw">in</span> <span class="bu">enumerate</span>(X.columns):</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    vif_val <span class="op">=</span> variance_inflation_factor(X.values, i)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    vif_data.append({<span class="st">"variable"</span>: col, <span class="st">"VIF"</span>: vif_val})</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>vif_df <span class="op">=</span> (</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    pd.DataFrame(vif_data)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    .query(<span class="st">"variable != 'const'"</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    .reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>vif_display <span class="op">=</span> vif_df.set_index(<span class="st">"variable"</span>).T</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>display(</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    vif_display.style</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">format</span>(<span class="st">"</span><span class="sc">{:.2f}</span><span class="st">"</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        .set_caption(<span class="st">"Variance Inflation Factors for census predictors"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<style type="text/css">
+</style>
+
+<div id="T_0b658" class="quarto-float quarto-figure quarto-figure-center anchored" data-quarto-postprocess="true">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="T_0b658-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Variance Inflation Factors for census predictors
+</figcaption>
+<div aria-describedby="T_0b658-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table id="T_0b658" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="index_name level0" data-quarto-table-cell-role="th">variable</th>
+<th id="T_0b658_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">pct_disab</th>
+<th id="T_0b658_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">med_hh_income_10k</th>
+<th id="T_0b658_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">pct_no_vehicle</th>
+<th id="T_0b658_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">pct_65plus</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th id="T_0b658_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">VIF</th>
+<td id="T_0b658_row0_col0" class="data row0 col0">1.70</td>
+<td id="T_0b658_row0_col1" class="data row0 col1">1.82</td>
+<td id="T_0b658_row0_col2" class="data row0 col2">1.32</td>
+<td id="T_0b658_row0_col3" class="data row0 col3">1.14</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+<p>Next, the analysis examines whether the regressions are statistically reliable and how accessibility scores relate to socio-demographic characteristics. Variance Inflation Factors (VIF) for all census predictors are below 2, indicating that multicollinearity among disability, income, vehicle ownership, and older-adult shares is not a substantive concern.</p>
+</section>
+<section id="linear-regression-models" class="level2">
+<h2 class="anchored" data-anchor-id="linear-regression-models">Linear Regression Models</h2>
+<div id="41f1e7dc" class="cell" data-message="false" data-execution_count="3">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> run_ols(dep_var, df, x_vars):</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    formula <span class="op">=</span> dep_var <span class="op">+</span> <span class="st">" ~ "</span> <span class="op">+</span> <span class="st">" + "</span>.join(x_vars)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> smf.ols(formula, data<span class="op">=</span>df).fit()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>model_acc <span class="op">=</span> run_ols(<span class="st">"acc_score"</span>, reg_df, predictors)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>model_diff <span class="op">=</span> run_ols(<span class="st">"diff_score"</span>, reg_df, predictors)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> tidy_model(model):</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    coefs <span class="op">=</span> model.params</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    se <span class="op">=</span> model.bse</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    pvals <span class="op">=</span> model.pvalues</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.DataFrame(</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        {</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>            <span class="st">"term"</span>: coefs.index,</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>            <span class="st">"coef"</span>: coefs.values,</span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>            <span class="st">"std_err"</span>: se.values,</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>            <span class="st">"p_value"</span>: pvals.values,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    ).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>tbl_acc <span class="op">=</span> tidy_model(model_acc)</span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>tbl_diff <span class="op">=</span> tidy_model(model_diff)</span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>fmt_cols <span class="op">=</span> {</span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"coef"</span>: <span class="st">"</span><span class="sc">{:.3f}</span><span class="st">"</span>,</span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">"std_err"</span>: <span class="st">"</span><span class="sc">{:.3f}</span><span class="st">"</span>,</span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">"p_value"</span>: <span class="st">"</span><span class="sc">{:.3f}</span><span class="st">"</span>,</span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-32"><a href="#cb3-32" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb3-33"><a href="#cb3-33" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"acc_score model: R² = </span><span class="sc">{</span>model_acc<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb3-34"><a href="#cb3-34" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Adj. R² = </span><span class="sc">{</span>model_acc<span class="sc">.</span>rsquared_adj<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb3-35"><a href="#cb3-35" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"N = </span><span class="sc">{</span><span class="bu">int</span>(model_acc.nobs)<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb3-36"><a href="#cb3-36" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-37"><a href="#cb3-37" aria-hidden="true" tabindex="-1"></a>display(</span>
+<span id="cb3-38"><a href="#cb3-38" aria-hidden="true" tabindex="-1"></a>    tbl_acc.style</span>
+<span id="cb3-39"><a href="#cb3-39" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">format</span>(fmt_cols)</span>
+<span id="cb3-40"><a href="#cb3-40" aria-hidden="true" tabindex="-1"></a>        .set_caption(<span class="st">"OLS Regression Results: Accessible Score (acc_score)"</span>)</span>
+<span id="cb3-41"><a href="#cb3-41" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-42"><a href="#cb3-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-43"><a href="#cb3-43" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb3-44"><a href="#cb3-44" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"</span><span class="ch">\n</span><span class="ss">diff_score model: R² = </span><span class="sc">{</span>model_diff<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb3-45"><a href="#cb3-45" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Adj. R² = </span><span class="sc">{</span>model_diff<span class="sc">.</span>rsquared_adj<span class="sc">:.3f}</span><span class="ss">, "</span></span>
+<span id="cb3-46"><a href="#cb3-46" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"N = </span><span class="sc">{</span><span class="bu">int</span>(model_diff.nobs)<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb3-47"><a href="#cb3-47" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb3-48"><a href="#cb3-48" aria-hidden="true" tabindex="-1"></a>display(</span>
+<span id="cb3-49"><a href="#cb3-49" aria-hidden="true" tabindex="-1"></a>    tbl_diff.style</span>
+<span id="cb3-50"><a href="#cb3-50" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">format</span>(fmt_cols)</span>
+<span id="cb3-51"><a href="#cb3-51" aria-hidden="true" tabindex="-1"></a>        .set_caption(<span class="st">"OLS Regression Results: Gap Score (diff_score)"</span>)</span>
+<span id="cb3-52"><a href="#cb3-52" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>acc_score model: R² = 0.313, Adj. R² = 0.305, N = 350</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<style type="text/css">
+</style>
+
+<div id="T_6c8ad" class="quarto-float quarto-figure quarto-figure-center anchored" data-quarto-postprocess="true">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="T_6c8ad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: OLS Regression Results: Accessible Score (acc_score)
+</figcaption>
+<div aria-describedby="T_6c8ad-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table id="T_6c8ad" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_6c8ad_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">term</th>
+<th id="T_6c8ad_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">coef</th>
+<th id="T_6c8ad_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">std_err</th>
+<th id="T_6c8ad_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">p_value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th id="T_6c8ad_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">0</th>
+<td id="T_6c8ad_row0_col0" class="data row0 col0">Intercept</td>
+<td id="T_6c8ad_row0_col1" class="data row0 col1">0.863</td>
+<td id="T_6c8ad_row0_col2" class="data row0 col2">0.070</td>
+<td id="T_6c8ad_row0_col3" class="data row0 col3">0.000</td>
+</tr>
+<tr class="even">
+<th id="T_6c8ad_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">1</th>
+<td id="T_6c8ad_row1_col0" class="data row1 col0">pct_disab</td>
+<td id="T_6c8ad_row1_col1" class="data row1 col1">0.001</td>
+<td id="T_6c8ad_row1_col2" class="data row1 col2">0.002</td>
+<td id="T_6c8ad_row1_col3" class="data row1 col3">0.768</td>
+</tr>
+<tr class="odd">
+<th id="T_6c8ad_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">2</th>
+<td id="T_6c8ad_row2_col0" class="data row2 col0">med_hh_income_10k</td>
+<td id="T_6c8ad_row2_col1" class="data row2 col1">0.000</td>
+<td id="T_6c8ad_row2_col2" class="data row2 col2">0.005</td>
+<td id="T_6c8ad_row2_col3" class="data row2 col3">0.948</td>
+</tr>
+<tr class="even">
+<th id="T_6c8ad_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">3</th>
+<td id="T_6c8ad_row3_col0" class="data row3 col0">pct_no_vehicle</td>
+<td id="T_6c8ad_row3_col1" class="data row3 col1">0.780</td>
+<td id="T_6c8ad_row3_col2" class="data row3 col2">0.086</td>
+<td id="T_6c8ad_row3_col3" class="data row3 col3">0.000</td>
+</tr>
+<tr class="odd">
+<th id="T_6c8ad_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">4</th>
+<td id="T_6c8ad_row4_col0" class="data row4 col0">pct_65plus</td>
+<td id="T_6c8ad_row4_col1" class="data row4 col1">-0.779</td>
+<td id="T_6c8ad_row4_col2" class="data row4 col2">0.162</td>
+<td id="T_6c8ad_row4_col3" class="data row4 col3">0.000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+diff_score model: R² = 0.063, Adj. R² = 0.052, N = 350</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<style type="text/css">
+</style>
+
+<div id="T_0bc8a" class="quarto-float quarto-figure quarto-figure-center anchored" data-quarto-postprocess="true">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="T_0bc8a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: OLS Regression Results: Gap Score (diff_score)
+</figcaption>
+<div aria-describedby="T_0bc8a-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table id="T_0bc8a" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_0bc8a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">term</th>
+<th id="T_0bc8a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">coef</th>
+<th id="T_0bc8a_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">std_err</th>
+<th id="T_0bc8a_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">p_value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th id="T_0bc8a_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">0</th>
+<td id="T_0bc8a_row0_col0" class="data row0 col0">Intercept</td>
+<td id="T_0bc8a_row0_col1" class="data row0 col1">-0.030</td>
+<td id="T_0bc8a_row0_col2" class="data row0 col2">0.089</td>
+<td id="T_0bc8a_row0_col3" class="data row0 col3">0.736</td>
+</tr>
+<tr class="even">
+<th id="T_0bc8a_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">1</th>
+<td id="T_0bc8a_row1_col0" class="data row1 col0">pct_disab</td>
+<td id="T_0bc8a_row1_col1" class="data row1 col1">0.004</td>
+<td id="T_0bc8a_row1_col2" class="data row1 col2">0.003</td>
+<td id="T_0bc8a_row1_col3" class="data row1 col3">0.124</td>
+</tr>
+<tr class="odd">
+<th id="T_0bc8a_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">2</th>
+<td id="T_0bc8a_row2_col0" class="data row2 col0">med_hh_income_10k</td>
+<td id="T_0bc8a_row2_col1" class="data row2 col1">0.024</td>
+<td id="T_0bc8a_row2_col2" class="data row2 col2">0.007</td>
+<td id="T_0bc8a_row2_col3" class="data row2 col3">0.000</td>
+</tr>
+<tr class="even">
+<th id="T_0bc8a_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">3</th>
+<td id="T_0bc8a_row3_col0" class="data row3 col0">pct_no_vehicle</td>
+<td id="T_0bc8a_row3_col1" class="data row3 col1">0.445</td>
+<td id="T_0bc8a_row3_col2" class="data row3 col2">0.110</td>
+<td id="T_0bc8a_row3_col3" class="data row3 col3">0.000</td>
+</tr>
+<tr class="odd">
+<th id="T_0bc8a_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">4</th>
+<td id="T_0bc8a_row4_col0" class="data row4 col0">pct_65plus</td>
+<td id="T_0bc8a_row4_col1" class="data row4 col1">-0.018</td>
+<td id="T_0bc8a_row4_col2" class="data row4 col2">0.207</td>
+<td id="T_0bc8a_row4_col3" class="data row4 col3">0.929</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+</div>
+</div>
+<p>To assess socio-economic correlations of transit accessibility, we estimate two separate OLS models: one regresses the accessible score on all census variables we collected, and the other regresses the gap score (regular minus accessible) on the same set of predictors.</p>
+<p>In the accessible-score model, the share of households with no vehicle has a large positive and statistically significant coefficient, indicating that census tracts with more transit-reliant households tend to have better accessible coverage. By contrast, the share of residents aged 65 and over is significantly negative, suggesting that neighborhoods with larger older-adult populations are less well served by accessible bus and rail. Disability share and median household income are not significant predictors once the other variables are controlled for.</p>
+<p>The gap-score model has much lower explanatory power. In this model, median household income has a positive and significant coefficient, meaning that relatively wealthier tracts have larger gap between regular and accessible transit coverage. The share of households without a vehicle is also positively associated with the gap score, while disability share and the older-adult share are not statistically significant.</p>
 
 
 </section>
