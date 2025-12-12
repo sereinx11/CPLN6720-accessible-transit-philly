@@ -322,7 +322,6 @@ The gap score measures the disparity between overall transit accessibility and a
 
 
 ```{python}
-#| label: tbl-rankings
 #| echo: true
 #| warning: false
 #| message: false
